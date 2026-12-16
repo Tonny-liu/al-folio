@@ -109,6 +109,19 @@ bundle exec jekyll serve
 
 ---
 
+## 论文页回归测试
+
+使用 Node.js 22 或更高版本。首次安装依赖或 `package-lock.json` 更新后运行 `npm ci`。测试读取 Jekyll 生成的页面，检查作者搜索、组合筛选、年份跳转、合作网络和引用量图表。
+
+```bash
+bundle exec jekyll build --config _config.yml,_config.resources-local.yml
+npm run test:publications
+```
+
+如果预览服务已经生成了最新的页面，可以跳过构建。使用自定义输出目录时，运行 `SITE_DIR=/path/to/site npm run test:publications`。GitHub Actions 会在部署前运行同一组测试。
+
+年度引用次数继续在 `_pages/publications.md` 的 `citations_by_year` 中手动维护。测试读取这份数据，无需单独更新预期总数。
+
 ## 调试技巧
 
 ### 查看构建日志

@@ -1,12 +1,14 @@
 {
   "devDependencies": {
     "@shopify/prettier-plugin-liquid": "1.4.0",
-    "prettier": "3.1.1",
-    "esbuild": "^0.25.12"
+    "esbuild": "^0.25.12",
+    "happy-dom": "21.0.4",
+    "prettier": "3.1.1"
   },
   "scripts": {
     "format": "prettier . --write",
     "format:check": "prettier . --check",
+    "test:publications": "node --test bin/publications.test.mjs",
     "build:resources": "node resources-ui/generate-assets.mjs && node resources-ui/build.mjs",
     "preview:resources": "bash resources-ui/preview.sh"
   },

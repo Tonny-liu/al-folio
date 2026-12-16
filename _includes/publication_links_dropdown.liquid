@@ -20,7 +20,7 @@
       <a class="dropdown-item abstract" href="#" role="button">Abstract</a>
     {% endif %}
     {% if entry.arxiv %}
-      <a href="http://arxiv.org/abs/{{ entry.arxiv }}" class="dropdown-item" role="button">arXiv</a>
+      <a href="https://arxiv.org/abs/{{ entry.arxiv }}" class="dropdown-item" role="button">arXiv</a>
     {% endif %}
     {% if entry.bibtex_show %}
       <a class="dropdown-item bibtex" href="#" role="button">BibTeX</a>
@@ -50,6 +50,8 @@
       <a class="dropdown-item abstract" href="#" role="button">Video</a>
     {% elsif entry.video %}
       <a href="{{ entry.video }}" class="dropdown-item" role="button">Video</a>
+    {% elsif paper_talk %}
+      <a href="{{ paper_talk.recording }}&amp;t={{ paper_talk.chapters.first.start }}s" class="dropdown-item">Video</a>
     {% endif %}
     {% if entry.blog %}
       <a href="{{ entry.blog }}" class="dropdown-item" role="button">Blog</a>
@@ -70,6 +72,11 @@
       {% else %}
         <a href="{{ entry.slides | prepend: '/assets/pdf/' | relative_url }}" class="dropdown-item" role="button">Slides</a>
       {% endif %}
+    {% elsif paper_talk %}
+      <a href="{{ paper_talk.deck | relative_url }}/slides.pdf" class="dropdown-item">Slides</a>
+    {% endif %}
+    {% if paper_talk and page.url != paper_talk.url %}
+      <a href="{{ paper_talk.url | relative_url }}" class="dropdown-item">Talk</a>
     {% endif %}
     {% if entry.website %}
       <a href="{{ entry.website }}" class="dropdown-item" role="button">Website</a>

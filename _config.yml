@@ -125,12 +125,15 @@ disqus_shortname: al-folio # put your disqus shortname
 # External sources.
 # If you have blog posts published on medium.com or other external sources,
 # you can display them in your blog by adding a link to the RSS feed.
+# A local title keeps a curated link available offline. Omit it to fetch metadata at build time.
 external_sources:
   # - name: medium.com
   #   rss_url: https://medium.com/@al-folio/feed
   - name: PHASE SEPARATION 101
     posts:
       - url: https://animationlab.utah.edu/phase-separation/
+        title: "Phase Separation — The Animation Lab"
+        read_minutes: 20
         published_date: 2026-01-12
         tags:
           - living system
@@ -139,6 +142,17 @@ external_sources:
   - name: Generative Modeling by Estimating Gradients of the Data Distribution
     posts:
       - url: https://yang-song.net/blog/2021/score/
+        title: "Generative Modeling by Estimating Gradients of the Data Distribution | Yang Song"
+        read_minutes: 23
+        description: >-
+          This blog post focuses on a promising new direction for generative modeling. We can learn score
+          functions (gradients of log probability density functions) on a large number of noise-perturbed data
+          distributions, then generate samples with Langevin-type sampling. The resulting generative models, often
+          called score-based generative models, has several important advantages over existing model families:
+          GAN-level sample quality without adversarial training, flexible model architectures, exact
+          log-likelihood computation, and inverse problem solving without re-training models. In this blog post,
+          we will show you in more detail the intuition, basic concepts, and potential applications of score-based
+          generative models.
         published_date: 2025-10-12
         tags:
           - GML
@@ -147,6 +161,11 @@ external_sources:
   - name: The Math of Catastrophe
     posts:
       - url: https://www.quantamagazine.org/the-math-of-climate-change-tipping-points-20250915/
+        title: "The Math of Climate Change Tipping Points | Quanta Magazine"
+        read_minutes: 27
+        description: >-
+          Tipping points in our climate predictions are both wildly dramatic and wildly uncertain. Can
+          mathematicians make them useful?
         published_date: 2025-09-15
         tags:
           - tipping points
@@ -155,6 +174,10 @@ external_sources:
   - name: "Amazon deforestation linked to reduced Tibetan snows, Antarctic ice loss: Study"
     posts:
       - url: https://news.mongabay.com/2023/03/amazon-deforestation-linked-to-reduced-tibetan-snows-antarctic-ice-loss-study/
+        title: "Amazon deforestation linked to reduced Tibetan snows, Antarctic ice loss: Study"
+        read_minutes: 8
+        description: >-
+          Environmental science and conservation news
         published_date: 2023-03-08
         tags:
           - tipping points

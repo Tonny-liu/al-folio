@@ -2,11 +2,10 @@ require 'json'
 
 module Jekyll
   class CoauthorCountsTag < Liquid::Tag
-    Cache = {}
-
     def render(context)
+      empty_json = tag_name == 'coauthor_edges' ? '[]' : '{}'
       site = context.registers[:site]
-      return({}.to_json) unless site
+      return empty_json unless site
 
       scholar_cfg = site.config['scholar'] || {}
       source_dir = (scholar_cfg['source'] || '/_bibliography/').to_s
@@ -18,20 +17,26 @@ module Jekyll
       self_last_names  = Array(scholar_cfg['last_name']).map  { |s| normalize_name_part(s) }
       self_first_names = Array(scholar_cfg['first_name']).map { |s| normalize_name_part(s) }
 
-      bib_mtime = File.exist?(bib_path) ? File.mtime(bib_path).to_i : 0
-      cache_key = [bib_path, bib_mtime, self_last_names.sort, self_first_names.sort].hash
-      if Cache.key?(cache_key)
-        return Cache[cache_key]
+      # Share one parse between both tags, including during local rebuilds.
+      key = [bib_path, File.mtime(bib_path), self_last_names, self_first_names]
+      cached = context.registers[:coauthor_data]
+      unless cached && cached[:key] == key
+        data = coauthor_data(File.read(bib_path), self_last_names, self_first_names)
+        cached = context.registers[:coauthor_data] = { key: key, data: data }
       end
 
-      counts = {}
+      # Both tags are embedded inside <script type="application/json">.
+      cached[:data].fetch(tag_name).to_json.gsub('<', '\u003c')
+    rescue SystemCallError, IOError => e
+      warn "coauthor-counts.rb: error reading #{bib_path}: #{e.class} - #{e.message}"
+      empty_json
+    end
 
-      begin
-        raw = File.read(bib_path)
-      rescue Exception => e
-        puts "coauthor-counts.rb: error reading #{bib_path}: #{e.class} - #{e.message}"
-        return({}.to_json)
-      end
+    private
+
+    def coauthor_data(raw, self_last_names, self_first_names)
+      counts = Hash.new(0)
+      papers = []
 
       # Strip optional YAML front matter at the top of the file (--- ... ---)
       if raw.lstrip.start_with?('---')
@@ -72,17 +77,24 @@ module Jekyll
           coauthors_in_paper[display] = true
         end
 
-        coauthors_in_paper.keys.each do |name|
-          counts[name] = (counts[name] || 0) + 1
-        end
+        authors = coauthors_in_paper.keys
+        authors.each { |name| counts[name] += 1 }
+        papers << authors
       end
 
-      json = counts.to_json
-      Cache[cache_key] = json
-      json
-    end
+      # The network only displays repeat collaborators. Drop one-off names
+      # before forming pairs to avoid quadratic output for large author lists.
+      weights = Hash.new(0)
+      papers.each do |authors|
+        repeated = authors.select { |name| counts[name] > 1 }
+        repeated.sort.combination(2) { |pair| weights[pair] += 1 }
+      end
 
-    private
+      {
+        'coauthor_counts' => counts,
+        'coauthor_edges' => weights.map { |(a, b), weight| [a, b, weight] }
+      }
+    end
 
     def extract_braced_author_blocks(text)
       blocks = []
@@ -161,4 +173,5 @@ module Jekyll
 end
 
 Liquid::Template.register_tag('coauthor_counts', Jekyll::CoauthorCountsTag)
+Liquid::Template.register_tag('coauthor_edges', Jekyll::CoauthorCountsTag)
 

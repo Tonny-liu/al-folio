@@ -121,6 +121,32 @@ layout: default
             </div>
           </div>
         {% endfor %}
+        {% assign talks = site.news | where: 'layout', 'talk' | reverse %}
+        {% if talks.size > 0 %}
+          <a class="anchor" id="talks"></a>
+          <div class="card mt-3 p-3">
+            <h3 class="card-title font-weight-medium">Academic talks</h3>
+            <ul class="card-text font-weight-light list-group list-group-flush">
+              {% for talk in talks %}
+                <li class="list-group-item">
+                  <div class="row">
+                    <div class="col-md-2 text-center date-column">
+                      <time class="badge font-weight-bold danger-color-dark" datetime="{{ talk.date | date: '%F' }}">
+                        {{- talk.date | date: '%Y.%m.%d' -}}
+                      </time>
+                    </div>
+                    <div class="col-md-10 mt-2 mt-md-0">
+                      <h6 class="title font-weight-bold ml-1 ml-md-4">
+                        <a href="{{ talk.url | relative_url }}">{{ talk.title }}</a>
+                      </h6>
+                      <div class="ml-1 ml-md-4">{{ talk.series }} #{{ talk.edition }} · Online</div>
+                    </div>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
       </div>
     </article>
   </div>

@@ -1,3 +1,7 @@
-<div class="publications">
-  {% bibliography --group_by year --group_order descending --query @*[selected=true]* %}
-</div>
+<section id="selected-publications" aria-labelledby="selected-publications-title">
+  <div class="selected-papers-heading">
+    <h2 id="selected-publications-title">selected publications</h2>
+    <a href="{{ '/publications/' | relative_url }}" aria-label="View all publications">View all <span aria-hidden="true">→</span></a>
+  </div>
+  {% bibliography --query @*[selected=true] --group_by none --template selected_bib %}
+</section>

@@ -1,0 +1,7 @@
+{% assign talk = site.news | where: 'paper', include.paper | first %}
+{% if talk %}
+  <p>
+    <a href="{{ talk.url | relative_url }}"><i class="fa-solid fa-microphone mr-1" aria-hidden="true"></i> {{ talk.title }}</a>
+    · Webinar, {{ talk.date | date: '%Y' }}
+  </p>
+{% endif %}

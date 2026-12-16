@@ -28,6 +28,7 @@ This includes studying phase transitions, self-organization, and emergent phenom
       <h3>Resilience and early warning signals</h3>
     </div>
     <p>Developing and refining statistical indicators, such as critical slowing down (CSD), to anticipate abrupt state transitions. A key focus is systematically addressing empirical data challenges, such as missing values and outliers, to improve the reliability of resilience assessments.</p>
+    {% include topic_talk.liquid paper="liu2026SA" %}
   </div>
 
   <div class="resource-item">

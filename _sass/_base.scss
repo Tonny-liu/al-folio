@@ -1214,8 +1214,7 @@ ninja-keys::part(ninja-input-wrapper) {
   width: 100%;
 }
 
-.newsletter-form-input,
-.bibsearch-form-input {
+.newsletter-form-input {
   color: var(--global-newsletter-text-color);
   background: var(--global-newsletter-bg-color);
   border: 1px solid var(--global-newsletter-text-color);
@@ -1231,22 +1230,51 @@ ninja-keys::part(ninja-input-wrapper) {
   transition: border-color 0.2s ease;
 }
 
-// Extra right padding makes room for the inline clear button
-.bibsearch-form-input {
-  padding-right: 36px;
-}
-
+// Publication search
 .bibsearch-form-container {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  width: 100%;
-  max-width: 350px;
-  min-width: 100px;
-  margin: 0 10px 0 0;
+  width: min(100%, 16rem);
+  color: color-mix(in srgb, var(--global-text-color) 16%, var(--global-text-color-light));
+}
 
-  .bibsearch-form-input {
-    max-width: 100%;
+.bibsearch-icon {
+  position: absolute;
+  left: 0.6875rem;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.bibsearch-form-input {
+  width: 100%;
+  min-width: 0;
+  height: 2.125rem;
+  padding: 0 2.125rem;
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 14%, var(--global-bg-color));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--global-text-color) 3%, var(--global-bg-color));
+  color: var(--global-text-color);
+  font-size: 0.84375rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &::placeholder {
+    color: color-mix(in srgb, var(--global-text-color) 16%, var(--global-text-color-light));
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--global-text-color) 28%, var(--global-bg-color));
+  }
+
+  &:focus {
+    outline: none;
+    background: var(--global-bg-color);
+    border-color: var(--global-text-color-light);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-text-color) 7%, transparent);
   }
 }
 
@@ -1273,7 +1301,7 @@ ninja-keys::part(ninja-input-wrapper) {
   padding-top: 1.1rem;
 }
 
-// Publication count shown above the hovered segment, positioned by bibsearch.js
+// Publication count shown above the hovered segment, positioned by publication-labels.js
 .publication-label-count {
   position: absolute;
   top: 0;
@@ -1303,8 +1331,8 @@ ninja-keys::part(ninja-input-wrapper) {
   padding: 0;
   border: none;
   border-radius: 0;
-  // --label-tint is set per label in bibsearch.js from how often the label is used
-  background: color-mix(in srgb, var(--global-theme-color) var(--label-tint, 0%), var(--global-bg-color));
+  // Keep the frequency scale light to dark in both themes.
+  background: color-mix(in srgb, #545454 var(--label-tint, 20%), #fff);
   cursor: pointer;
   transition: box-shadow 0.15s ease;
 
@@ -1330,11 +1358,11 @@ ninja-keys::part(ninja-input-wrapper) {
     z-index: 1;
     box-shadow:
       0 0 0 2px var(--global-bg-color),
-      0 0 0 4px var(--global-theme-color);
+      0 0 0 3.5px var(--global-text-color);
   }
 }
 
-// Connector path is drawn by bibsearch.js in coordinates relative to .publication-label-colorbar
+// Connector path is drawn by publication-labels.js in coordinates relative to .publication-label-colorbar
 .publication-label-connector {
   position: absolute;
   inset: 0;
@@ -1361,8 +1389,7 @@ ninja-keys::part(ninja-input-wrapper) {
 }
 
 .publication-label-caption {
-  // Faded grey until highlighted
-  color: color-mix(in srgb, var(--global-text-color-light) 70%, var(--global-bg-color));
+  color: color-mix(in srgb, var(--global-text-color) 16%, var(--global-text-color-light));
   cursor: pointer;
   transition: color 0.15s ease;
 
@@ -1375,14 +1402,14 @@ ninja-keys::part(ninja-input-wrapper) {
 
 .bibsearch-clear-btn {
   position: absolute;
-  right: 8px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -1391,7 +1418,7 @@ ninja-keys::part(ninja-input-wrapper) {
   line-height: 1;
   cursor: pointer;
   opacity: 0;
-  pointer-events: none;
+  visibility: hidden;
   transition:
     opacity 0.15s ease,
     background 0.15s ease,
@@ -1400,16 +1427,17 @@ ninja-keys::part(ninja-input-wrapper) {
 
   &.visible {
     opacity: 1;
-    pointer-events: auto;
+    visibility: visible;
   }
 
-  &:hover {
-    background: var(--global-theme-color);
-    color: #fff;
+  &:hover,
+  &:focus-visible {
+    background: var(--global-divider-color);
+    color: var(--global-text-color);
   }
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
+    outline: 1px solid currentColor;
   }
 }
 

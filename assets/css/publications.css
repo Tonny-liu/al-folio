@@ -1,0 +1,341 @@
+/* Ordinary anchor links still work before the interactive ruler loads. */
+.years-container:not(.year-ruler) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.year-ruler {
+  --ruler-accent: var(--global-theme-color);
+  --ruler-major: #9299aa;
+  --ruler-minor: #cbd0da;
+  --ruler-reach: 24px;
+  --ruler-step: 43px;
+  --ruler-ease: cubic-bezier(0.22, 0.75, 0.19, 1);
+  --label-opacity: 0;
+  --label-shift: 9px;
+  position: fixed;
+  z-index: 100;
+  top: 50%;
+  right: clamp(0px, 50vw - 465px, 24px);
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  height: min(calc(var(--ruler-step) * var(--year-rows)), 100vh - 9rem);
+  height: min(calc(var(--ruler-step) * var(--year-rows)), 100svh - 9rem);
+  width: 54px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font:
+    400 13px/1 "SFMono-Regular",
+    Consolas,
+    "Liberation Mono",
+    monospace;
+}
+
+html[data-theme="dark"] .year-ruler {
+  --ruler-accent: #56d3ee;
+  --ruler-major: #969aaa;
+  --ruler-minor: #535660;
+}
+
+/* The right edge stays fixed, so opening the labels never moves a tick. */
+.year-ruler:is(.is-open, .is-dragging, :has(:focus-visible)) {
+  --ruler-reach: 34px;
+  --label-opacity: 1;
+  --label-shift: 0px;
+  width: 130px;
+}
+
+.year-ruler .year-stop {
+  --tick-color: var(--ruler-major);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  padding: 0 42px 0 0;
+  border: 0;
+  background: linear-gradient(var(--tick-color), var(--tick-color)) right 8px center / calc(0.63 * var(--ruler-reach)) 1.5px no-repeat;
+  transition: background-size 190ms var(--ruler-ease);
+  color: color-mix(in srgb, var(--global-text-color) 62%, var(--global-bg-color));
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.year-ruler .year-stop[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.year-ruler .year-stop:focus-visible {
+  outline: 2px solid var(--ruler-accent);
+  outline-offset: -2px;
+}
+
+.year-ruler .year-stop > span,
+.year-ruler .year-stop::before,
+.year-ruler .year-marker::before,
+.year-ruler .year-marker::after {
+  flex: none;
+  opacity: var(--label-opacity);
+  transform: translateX(var(--label-shift));
+  transition:
+    opacity 135ms ease,
+    transform 190ms var(--ruler-ease);
+  pointer-events: none;
+}
+
+.year-ruler .year-stop > span {
+  font: inherit;
+  color: inherit;
+}
+
+/* Keep the year and its current match count aligned as the marker moves. */
+.year-ruler .year-stop > span,
+.year-ruler .year-marker::before {
+  padding: 0 8px;
+  text-align: right;
+  min-width: 48px;
+}
+
+.year-ruler .year-stop::before,
+.year-ruler .year-marker::after {
+  content: attr(data-count);
+  order: 1;
+  font-size: 12px;
+  min-width: 33px;
+  text-align: right;
+  padding: 0 8px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: left center;
+  background-size: 1px 10px;
+  background-repeat: no-repeat;
+}
+
+.year-ruler .year-stop::before {
+  color: color-mix(in srgb, currentColor 85%, var(--global-bg-color));
+}
+
+/* Three subdivisions between years. The last year ends the scale. */
+.year-ruler .year-stop:not(:last-child)::after {
+  --tick: linear-gradient(var(--ruler-minor), var(--ruler-minor));
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: var(--ruler-reach);
+  height: 100%;
+  background:
+    var(--tick) right 25% / 23% 1px no-repeat,
+    var(--tick) right 50% / 36% 1px no-repeat,
+    var(--tick) right 75% / 23% 1px no-repeat;
+  transition: width 190ms var(--ruler-ease);
+  pointer-events: none;
+}
+
+.year-ruler.is-open .year-stop:not([aria-disabled]):hover {
+  --tick-color: var(--ruler-accent);
+  background-size: calc(0.9 * var(--ruler-reach)) 1.5px;
+  color: var(--ruler-accent);
+}
+
+.year-ruler .year-stop[aria-current] {
+  background-image: none;
+}
+
+.year-ruler [aria-current] > span,
+.year-ruler [aria-current]::before {
+  opacity: 0;
+}
+
+.year-ruler .year-marker {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  z-index: 1;
+  height: calc(100% / var(--year-rows));
+  width: max-content;
+  display: flex;
+  font: inherit;
+  font-weight: 600;
+  color: var(--global-bg-color);
+  align-items: center;
+  pointer-events: none;
+  padding-right: var(--ruler-reach);
+  background: linear-gradient(var(--ruler-accent), var(--ruler-accent)) right center / var(--ruler-reach) 2px no-repeat;
+  transform: translateY(calc(var(--year-index, 0) * 100%));
+  transition:
+    transform 205ms var(--ruler-ease),
+    padding-right 190ms var(--ruler-ease),
+    background-size 190ms var(--ruler-ease);
+}
+
+.year-ruler .year-marker::before,
+.year-ruler .year-marker::after {
+  background-color: var(--ruler-accent);
+  line-height: 27px;
+}
+
+.year-ruler .year-marker::before {
+  content: attr(data-year);
+  border-radius: 6px 0 0 6px;
+}
+
+.year-ruler .year-marker::after {
+  border-radius: 0 6px 6px 0;
+}
+
+.year-ruler.is-dragging .year-stop {
+  cursor: grabbing;
+}
+
+.year-ruler.is-dragging .year-marker {
+  transition: none;
+}
+
+@media (min-width: 769px) {
+  .publications {
+    margin-right: 120px;
+  }
+}
+
+@media (pointer: coarse) {
+  .year-ruler {
+    --ruler-step: 44px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .year-ruler::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -12px;
+    background: linear-gradient(to right, transparent, var(--global-bg-color) 14%);
+    opacity: var(--label-opacity);
+    transition: opacity 135ms ease;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  article:has(> .publications-years) {
+    padding-right: 30px;
+  }
+
+  .year-ruler:not(.is-open, .is-dragging, :has(:focus-visible)) {
+    width: 44px;
+  }
+}
+
+@media (max-height: 440px) {
+  .year-ruler {
+    height: calc(100svh - 7rem);
+  }
+
+  .year-ruler .year-marker::before,
+  .year-ruler .year-marker::after {
+    line-height: 20px;
+  }
+}
+
+.year-section {
+  margin-bottom: 2rem;
+}
+
+.year-section,
+.year-section .bibliography [id] {
+  scroll-margin-top: 70px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-ruler *,
+  .year-ruler::before,
+  .year-ruler *::before,
+  .year-ruler *::after {
+    transition: none !important;
+  }
+}
+
+.year-header {
+  color: var(--global-theme-color);
+  border-bottom: 1px solid var(--global-theme-color);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.coauthor-hint {
+  margin: 0.25rem auto 0;
+  color: color-mix(in srgb, var(--pub-label) 80%, var(--global-bg-color));
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.coauthor-hint > span {
+  color: inherit;
+}
+
+.coauthor-hint .touch-hint {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .coauthor-hint .pointer-hint {
+    display: none;
+  }
+
+  .coauthor-hint .touch-hint {
+    display: inline;
+  }
+}
+
+.coauthor-filter-banner:not([hidden]),
+.publication-empty:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.85rem 0 1.25rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--global-theme-color);
+  border-radius: 6px;
+  background-color: rgba(128, 128, 128, 0.08);
+  font-size: 0.95rem;
+}
+
+.coauthor-filter-banner > span {
+  font-weight: 600;
+}
+
+.publication-empty:not([hidden]) {
+  border-color: var(--global-divider-color);
+}
+
+.coauthor-filter-clear {
+  margin-left: auto;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--global-theme-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--global-theme-color);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.coauthor-filter-clear:hover,
+.coauthor-filter-clear:focus-visible {
+  background-color: var(--global-theme-color);
+  color: var(--global-bg-color);
+}

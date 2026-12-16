@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - "assets/**"
+      - "bin/version-css.rb"
+      - "bin/publications.test.mjs"
       - "resources-ui/**"
       - "_data/**"
       - "_plugins/**"
@@ -43,6 +45,8 @@ on:
       - main
     paths:
       - "assets/**"
+      - "bin/version-css.rb"
+      - "bin/publications.test.mjs"
       - "resources-ui/**"
       - "_data/**"
       - "_plugins/**"
@@ -112,6 +116,9 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+          ruby bin/version-css.rb _site
+      - name: Test publication filters and charts
+        run: npm run test:publications
       # Match the public path so absolute links can be checked against the exact
       # files being deployed, including on pull requests.
       - name: Stage GitHub Pages mirror

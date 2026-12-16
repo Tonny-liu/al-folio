@@ -1,0 +1,34 @@
+---
+---
+{% assign paper_title = entry.title | strip_html | escape_once %}
+<div class="selected-paper" id="{{ entry.key | escape }}">
+  {% if entry.preview %}
+    {% assign preview_path = entry.preview %}
+    {% unless preview_path contains '://' %}
+      {% assign preview_path = preview_path | prepend: '/assets/img/publication_preview/' %}
+    {% endunless %}
+    {% assign preview_alt = paper_title | prepend: 'Figure from ' %}
+    {% include figure.liquid path=preview_path sizes="(max-width: 575px) 25vw, 160px" loading="lazy" zoomable=true alt=preview_alt %}
+  {% endif %}
+  <h3>{{ paper_title }}</h3>
+  <div class="selected-paper-authors">
+    {%- for author in entry.author_array limit: 2 -%}
+      {% unless forloop.first %}, {% endunless %}
+      {%- assign last_name = author.last | regex_replace: '[*∗†‡§¶‖&^]+$', '' -%}
+      {%- assign mark = author.last | remove_first: last_name -%}
+      {%- capture name -%}{{ author.first | escape }} {{ last_name | escape }}{%- endcapture -%}
+      {%- if site.scholar.first_name contains author.first and site.scholar.last_name contains last_name -%}
+        <strong>{{ name }}</strong>
+      {%- else -%}
+        {{ name }}
+      {%- endif -%}
+      {%- if mark != blank -%}
+        <sup title="{{ entry.annotation | escape }}">{{ mark | escape }}</sup>
+      {%- endif -%}
+    {%- endfor -%}
+    {% if entry.author_array.size > 2 %} et al.{% endif %}
+  </div>
+  <div class="selected-paper-meta">
+    <em>{{ entry.journal | default: entry.abbr | escape_once }}</em> · {{ entry.year }}
+  </div>
+</div>

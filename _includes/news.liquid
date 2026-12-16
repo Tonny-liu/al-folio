@@ -20,6 +20,10 @@
             <td>
               {% if item.inline %}
                 {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+              {% elsif item.layout == 'talk' %}
+                I presented <a class="news-title font-italic" href="{{ item.url | relative_url }}">{{ item.title }}</a> at the {{ item.series }}.
+                <a href="{{ item.deck | relative_url }}/slides.pdf">Slides</a> ·
+                <a href="{{ item.recording }}&amp;t={{ item.chapters.first.start }}s">Recording</a>
               {% else %}
                 <a class="news-title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
               {% endif %}

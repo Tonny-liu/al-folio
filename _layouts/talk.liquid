@@ -1,0 +1,106 @@
+---
+layout: default
+---
+{% assign deck = page.deck | relative_url %}
+{% assign start = page.chapters.first.start %}
+{% assign minutes = page.end_seconds | minus: start | divided_by: 60.0 | round %}
+{% capture recording %}{{ page.recording }}&amp;t={{ start }}s{% endcapture %}
+
+<article class="talk">
+  <header>
+    <p class="talk-meta">
+      <strong>Webinar</strong> · <time datetime="{{ page.date | date: '%F' }}">{{ page.date | date: '%B %-d, %Y' }}</time>
+    </p>
+    <h1>{{ page.title }}</h1>
+    <p class="talk-subtitle">{{ page.subtitle }}</p>
+    <p class="talk-series">
+      <a href="{{ page.event_url }}">
+        {{- page.series }} #{{ page.edition }}
+        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i
+      ></a>
+      <span>{{ page.hosts }}</span>
+    </p>
+  </header>
+
+  <section class="talk-media" aria-label="Recording" data-end="{{ page.end_seconds }}">
+    <div>
+      <div class="talk-player">
+        <a class="talk-poster" href="{{ recording }}" data-start="{{ start }}">
+          <img src="{{ page.og_image | relative_url }}" alt="{{ page.og_image_alt }}" width="1920" height="1080" fetchpriority="high">
+          <span><i class="fa-solid fa-play" aria-hidden="true"></i> Watch talk · {{ minutes }} min</span>
+        </a>
+      </div>
+      <div class="talk-actions">
+        <a href="{{ deck }}/slides.pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Slides (PDF)</a>
+        <a href="#related-paper"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Related paper</a>
+        <a href="{{ recording }}" class="talk-youtube"><i class="fa-brands fa-youtube" aria-hidden="true"></i> YouTube</a>
+      </div>
+    </div>
+    <div class="talk-chapters">
+      <div class="talk-heading">
+        <h2>Chapters</h2>
+        <span>Webinar time</span>
+      </div>
+      <ol>
+        {% for chapter in page.chapters %}
+          <li>
+            <a href="{{ page.recording }}&amp;t={{ chapter.start }}s" data-start="{{ chapter.start }}">
+              <span>{{ chapter.start | divided_by: 60 }}:{{ chapter.start | modulo: 60 | prepend: '0' | slice: -2, 2 }}</span>
+              {{ chapter.title }}
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+
+  <section class="talk-section">
+    <h2>Overview</h2>
+    {{ content }}
+  </section>
+
+  <section class="talk-section" aria-label="Presentation slides">
+    <div class="talk-heading">
+      <h2>Slides</h2>
+      <a href="{{ deck }}/slides.pdf" data-slide="1"
+        >View all {{ page.slides.size }} slides <i class="fa-solid fa-arrow-right" aria-hidden="true"></i
+      ></a>
+    </div>
+    <div class="talk-previews">
+      {% for number in page.previews %}
+        {% assign index = number | minus: 1 %}
+        {% assign padded = number | prepend: '0' | slice: -2, 2 %}
+        <a href="{{ deck }}/slides.pdf#page={{ number }}" data-slide="{{ number }}">
+          <img src="{{ deck }}/thumb-{{ padded }}.webp" width="640" height="360" alt="" loading="lazy">
+          <span>Slide {{ number }}</span> {{ page.slides[index] }}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="talk-section">
+    <h2 id="related-paper">Related publication</h2>
+    <div class="publications">
+      {% bibliography --query @*[key={{ page.paper }}] --group_by none %}
+    </div>
+  </section>
+
+  <dialog class="talk-viewer" aria-label="Presentation slides" data-deck="{{ deck }}" data-titles="{{ page.slides | jsonify | escape }}">
+    <div class="talk-toolbar">
+      <span class="talk-slide-title"></span>
+      <a href="{{ deck }}/slides.pdf" aria-label="Open slides (PDF)" title="Open slides (PDF)">
+        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+      </a>
+      <button type="button" class="talk-close" aria-label="Close slide viewer" title="Close (Esc)" autofocus>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <img alt="">
+    <div class="talk-controls">
+      <button type="button" class="talk-prev" aria-label="Previous slide"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <output aria-live="polite"></output>
+      <button type="button" class="talk-next" aria-label="Next slide"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </dialog>
+</article>
+<script defer src="{{ '/assets/js/talk.js' | relative_url | bust_file_cache }}"></script>

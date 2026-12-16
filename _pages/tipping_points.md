@@ -34,6 +34,7 @@ nav: false
       <h3>Early warning signals (EWS)</h3>
     </div>
     <p>Developing robust statistical indicators, such as critical slowing down (CSD), and physics-informed metrics to detect the loss of stability in Earth system components. The goal is to anticipate abrupt climate transitions from observational data before irreversible tipping occurs.</p>
+    {% include topic_talk.liquid paper="liu2026SA" %}
   </div>
 
   <div class="resource-item">

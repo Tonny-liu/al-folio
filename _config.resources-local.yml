@@ -2,7 +2,7 @@
 # Avoid network-only article imports and citation lookups during UI development.
 url: "http://127.0.0.1:4173"
 baseurl: ""
-external_sources: []
+fetch_external_posts: false
 enable_publication_badges:
   google_scholar: false
   inspirehep: false

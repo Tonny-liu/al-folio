@@ -64,7 +64,7 @@
       {% endif %}
     </div>
     <!-- Author -->
-    <div class="author">
+    <div class="author" data-publication-authors="{{ entry.author_array | jsonify | escape }}">
       {% assign author_array_size = entry.author_array | size %}
 
       {% assign author_array_limit = author_array_size %}
@@ -163,8 +163,10 @@
     </div>
 
     <!-- Journal/Book title and date -->
+    {% assign paper_talk = site.news | where: 'paper', entry.key | first %}
     {% assign entry_has_links = false %}
-    {% if entry.award
+    {% if paper_talk
+      or entry.award
       or entry.abstract
       or entry.arxiv
       or entry.bibtex_show
