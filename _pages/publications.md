@@ -15,7 +15,7 @@ citations_by_year:
   2023: 41
   2024: 59
   2025: 107
-  2026: 224
+  2026: 239
 ---
 
 <!-- _pages/publications.md -->
