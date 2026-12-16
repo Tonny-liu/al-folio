@@ -3,8 +3,10 @@
 {% assign responsive = false %}
 {% unless include.url or img_src contains '://' or img_prefix == '//' %}
   {% assign img_src = include.path | relative_url %}
+  {% assign img_version = '' %}
   {% if include.cache_bust %}
-    {% assign img_src = img_src | bust_file_cache %}
+    {% assign img_version = img_src | bust_file_cache | remove_first: img_src %}
+    {% assign img_src = img_src | append: img_version %}
   {% endif %}
   {% assign ext = include.path | split: '.' | last | downcase | prepend: '.' %}
   {% if site.imagemagick.enabled and site.imagemagick.input_formats contains ext %}
@@ -24,7 +26,7 @@
     {% if responsive %}
       <source
         class="responsive-img-srcset"
-        srcset="{% for i in site.imagemagick.widths %}{{ img_path | escape }}-{{ i }}.webp {{ i }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
+        srcset="{% for i in site.imagemagick.widths %}{{ img_path | escape }}-{{ i }}.webp{{ img_version | escape }} {{ i }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
         type="image/webp"
         sizes="{{ include.sizes | default: '95vw' | escape }}"
       >
