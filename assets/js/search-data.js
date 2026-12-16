@@ -7,56 +7,49 @@ ninja.data = [{
     title: "about",
     section: "Navigation",
     handler: () => {
-      window.location.href = "/";
+      window.location.href = "/al-folio/";
     },
   },{id: "nav-publications",
           title: "publications",
           description: "",
           section: "Navigation",
           handler: () => {
-            window.location.href = "/publications/";
+            window.location.href = "/al-folio/publications/";
           },
         },{id: "dropdown-tipping-points",
               title: "Tipping Points",
               description: "",
               section: "Dropdown",
               handler: () => {
-                window.location.href = "/projects/tipping-points/";
+                window.location.href = "/al-folio/projects/tipping-points/";
               },
             },{id: "dropdown-complex-systems",
               title: "Complex Systems",
               description: "",
               section: "Dropdown",
               handler: () => {
-                window.location.href = "/projects/complex-systems/";
+                window.location.href = "/al-folio/projects/complex-systems/";
               },
             },{id: "dropdown-critical-phenomena",
               title: "Critical Phenomena",
               description: "",
               section: "Dropdown",
               handler: () => {
-                window.location.href = "/projects/critical-phenomena/";
+                window.location.href = "/al-folio/projects/critical-phenomena/";
               },
             },{id: "dropdown-artificial-intelligence",
               title: "Artificial Intelligence",
               description: "",
               section: "Dropdown",
               handler: () => {
-                window.location.href = "/projects/artificial-intelligence/";
+                window.location.href = "/al-folio/projects/artificial-intelligence/";
               },
             },{id: "nav-cv",
           title: "cv",
           description: "",
           section: "Navigation",
           handler: () => {
-            window.location.href = "/cv/";
-          },
-        },{id: "nav-resources",
-          title: "resources",
-          description: "A few useful places on the web — for research, writing, and everyday work.",
-          section: "Navigation",
-          handler: () => {
-            window.location.href = "/resources/";
+            window.location.href = "/al-folio/cv/";
           },
         },{id: "post-phase-separation-the-animation-lab",
         
@@ -102,12 +95,7 @@ ninja.data = [{
             window.open("https://news.mongabay.com/2023/03/amazon-deforestation-linked-to-reduced-tibetan-snows-antarctic-ice-loss-study/", "_blank");
           
         },
-      },{id: "books-the-godfather",
-          title: 'The Godfather',
-          description: "",
-          section: "Books",handler: () => {
-              window.location.href = "/books/the_godfather/";
-            },},{id: "news-new-preprint-related-to-resilience-measurement-sparkles",
+      },{id: "news-new-preprint-related-to-resilience-measurement-sparkles",
           title: 'New preprint related to resilience measurement! :sparkles:',
           description: "",
           section: "News",},{id: "news-a-new-review-paper-on-earth-system-tipping-elements-has-been-published",
@@ -125,57 +113,12 @@ ninja.data = [{
           section: "News",},{id: "news-excited-to-share-our-new-paper-published-in-nature-communications-we-introduced-an-entropy-based-approach-to-quantify-soil-moisture-disorder-on-the-tibetan-plateau-great-collaboration-with-yiran",
           title: 'Excited to share our new paper published in Nature Communications 🌟 We introduced...',
           description: "",
-          section: "News",},{id: "projects-critical-phenomena",
-          title: 'Critical Phenomena',
-          description: "with background image",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/1_project/";
-            },},{id: "projects-earth-system-tipping-points",
-          title: 'Earth System Tipping Points',
-          description: "a project with a background image and giscus comments",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/2_project/";
-            },},{id: "projects-project-3-with-very-long-name",
-          title: 'project 3 with very long name',
-          description: "a project that redirects to another website",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/3_project/";
-            },},{id: "projects-project-4",
-          title: 'project 4',
-          description: "another without an image",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/4_project/";
-            },},{id: "projects-project-5",
-          title: 'project 5',
-          description: "a project with a background image",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/5_project/";
-            },},{id: "projects-project-6",
-          title: 'project 6',
-          description: "a project with no image",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/6_project/";
-            },},{id: "projects-project-7",
-          title: 'project 7',
-          description: "with background image",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/7_project/";
-            },},{id: "projects-project-8",
-          title: 'project 8',
-          description: "an other project with a background image and giscus comments",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/8_project/";
-            },},{id: "projects-project-9",
-          title: 'project 9',
-          description: "another project with an image 🎉",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/9_project/";
-            },},{
+          section: "News",},{
         id: 'social-email',
         title: 'email',
         section: 'Socials',
         handler: () => {
-          window.open("mailto:%74%65%6E%67.%6C%69%75@%74%75%6D.%64%65", "_blank");
+          window.open("mailto:%63%6F%6E%74%61%63%74@%74%65%6E%67%6C%69%75.%6F%72%67", "_blank");
         },
       },{
         id: 'social-scholar',
@@ -189,14 +132,14 @@ ninja.data = [{
         title: 'ResearchGate',
         section: 'Socials',
         handler: () => {
-          window.open("https://www.researchgate.net/profile/https://www.researchgate.net/profile/Teng-Liu-15?ev=hdr_xprf/", "_blank");
+          window.open("https://www.researchgate.net/profile/Teng-Liu-15?ev=hdr_xprf", "_blank");
         },
       },{
         id: 'social-semanticscholar',
         title: 'Semantic Scholar',
         section: 'Socials',
         handler: () => {
-          window.open("https://www.semanticscholar.org/author/https://www.semanticscholar.org/author/Teng-Liu/2110033756", "_blank");
+          window.open("https://www.semanticscholar.org/author/Teng-Liu/2110033756", "_blank");
         },
       },{
         id: 'social-orcid',
