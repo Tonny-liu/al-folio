@@ -1,6 +1,19 @@
-{% assign img_path = include.path | remove: '.jpg' | remove: '.jpeg' | remove: '.png' | remove: '.tiff' | remove: '.gif' %}
-{% assign parts = include.path | split: '.' %}
-{% assign ext = parts.last %}
+{% assign img_src = include.url | default: include.path %}
+{% assign img_prefix = img_src | slice: 0, 2 %}
+{% assign responsive = false %}
+{% unless include.url or img_src contains '://' or img_prefix == '//' %}
+  {% assign img_src = include.path | relative_url %}
+  {% if include.cache_bust %}
+    {% assign img_src = img_src | bust_file_cache %}
+  {% endif %}
+  {% assign ext = include.path | split: '.' | last | downcase | prepend: '.' %}
+  {% if site.imagemagick.enabled and site.imagemagick.input_formats contains ext %}
+    {% unless include.avoid_scaling %}
+      {% assign responsive = true %}
+      {% assign img_path = include.path | split: '.' | pop | join: '.' | relative_url %}
+    {% endunless %}
+  {% endif %}
+{% endunless %}
 
 <figure
   {% if include.slot %}
@@ -8,31 +21,16 @@
   {% endif %}
 >
   <picture>
-    <!-- Auto scaling with imagemagick -->
-    <!--
-      See https://www.debugbear.com/blog/responsive-images#w-descriptors-and-the-sizes-attribute and
-      https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images for info on defining 'sizes' for responsive images
-    -->
-    {% if site.imagemagick.enabled %}
-      {% unless include.avoid_scaling %}
-        <source
-          class="responsive-img-srcset"
-          {% if ext == 'gif' or ext == 'jpeg' or ext == 'jpg' or ext == 'png' or ext == 'tiff' %}
-            srcset="{% for i in site.imagemagick.widths %}{{ img_path | relative_url }}-{{ i }}.webp {{ i }}w,{% endfor %}"
-            type="image/webp"
-          {% else %}
-            srcset="{{ include.path | relative_url }}"
-          {% endif %}
-          {% if include.sizes %}
-            sizes="{{ include.sizes }}"
-          {% else %}
-            sizes="95vw"
-          {% endif %}
-        >
-      {% endunless %}
+    {% if responsive %}
+      <source
+        class="responsive-img-srcset"
+        srcset="{% for i in site.imagemagick.widths %}{{ img_path | escape }}-{{ i }}.webp {{ i }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
+        type="image/webp"
+        sizes="{{ include.sizes | default: '95vw' | escape }}"
+      >
     {% endif %}
     <img
-      src="{% if include.url %}{{ include.url }}{% elsif include.cache_bust %}{{ include.path | relative_url | bust_file_cache }}{% else %}{{ include.path | relative_url }}{% endif %}"
+      src="{{ img_src | escape }}"
       {% if include.class %}
         class="{{ include.class }}"
       {% endif %}
@@ -62,21 +60,24 @@
           {% endif %}
         "
       {% endif %}
-      {% if include.alt %}
-        alt="{{ include.alt }}"
-      {% endif %}
+      alt="{{ include.alt | escape_once }}"
       {% if include.title %}
         title="{{ include.title }}"
       {% endif %}
       {% if include.zoomable %}
         data-zoomable
+        {% if responsive %}
+          data-zoom-src="{{ img_src | escape }}"
+        {% endif %}
       {% endif %}
       {% if include.loading %}
         loading="{{ include.loading }}"
       {% elsif site.lazy_loading_images %}
         loading="lazy"
       {% endif %}
-      onerror="this.onerror=null; $('.responsive-img-srcset').remove();"
+      {% if responsive %}
+        onerror="this.onerror=null; this.closest('picture')?.querySelector('.responsive-img-srcset')?.remove();"
+      {% endif %}
     >
   </picture>
 

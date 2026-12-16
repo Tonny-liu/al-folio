@@ -3,7 +3,9 @@ layout: resources
 permalink: /resources/
 title: resources
 description: A few useful places on the web — for research, writing, and everyday work.
-nav: true
+nav: false
+sitemap: false
+noindex: true
 nav_order: 6
 ---
 

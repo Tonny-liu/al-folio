@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Critical Phenomena
+seo_description: Teng Liu explores phase transitions, universality and scaling in Ising models, spin glasses and living systems using statistical physics.
 description: Research on critical phenomena and phase transitions in physics
 permalink: /projects/critical-phenomena/
 nav: false
@@ -8,12 +9,12 @@ nav: false
 
 <div class="research-page" markdown="1">
 
-
 <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem;">
   <div style="flex: 2; min-width: 300px;">
     <p>Critical phenomena describe the behavior of physical systems near continuous phase transitions, where correlation lengths diverge and the system exhibits scale-invariant properties. My research investigates these phenomena across different physical systems, with a focus on universality and renormalization group theory.</p>
 
     <p>Understanding critical phenomena not only deepens our knowledge of fundamental physics but also provides powerful theoretical tools applicable to Earth system science and other fields.</p>
+
   </div>
   
   <div style="flex: 1; min-width: 250px; text-align: center;">

@@ -1,6 +1,9 @@
-import { Component, useEffect, useRef, useState } from "react";
-import Lanyard from "./vendor/Lanyard.jsx";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+// Keep the renderer's base styles before the badge positioning overrides.
+import "./vendor/Lanyard.css";
 import "./badge.css";
+
+const Lanyard = lazy(() => import("./vendor/Lanyard.jsx"));
 
 class BadgeBoundary extends Component {
   state = { failed: false };
@@ -17,21 +20,57 @@ class BadgeBoundary extends Component {
 
 /** A single retained 3D scene with an accessible, useful static fallback. */
 export default function BadgePreview({ resource, assetBase, firstSelectionRequested = false }) {
+  const stage = useRef(null);
   const api = useRef(null);
   const entryConsumed = useRef(false);
+  const [enabled, setEnabled] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [readyFor, setReadyFor] = useState("");
   const [failedFor, setFailedFor] = useState("");
-  const [back, setBack] = useState(false);
+  const [modelBack, setModelBack] = useState(false);
+  const [staticBack, setStaticBack] = useState(false);
   const [fallbackImageFailed, setFallbackImageFailed] = useState(false);
   const base = assetBase.replace(/\/$/, "");
   const face = `${base}/faces/${resource.id}`;
   const front = `${face}-front.svg`;
-  const ready = !unavailable && readyFor === front;
-  const imageError = failedFor === front;
+  const showModel = enabled && !unavailable;
+  // Don't replace a reverse side the visitor is reading while the model loads.
+  const ready = showModel && readyFor === front && !staticBack;
+  const back = ready ? modelBack : staticBack;
+  const fallback = !showModel || failedFor === front || staticBack;
 
   useEffect(() => {
-    setBack(false);
+    if (!window.IntersectionObserver || !window.ResizeObserver || !window.WebGL2RenderingContext) return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = navigator.connection;
+    // After the first intersection the renderer handles its own visibility.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || motion.matches || connection?.saveData) return;
+      observer.disconnect();
+      setEnabled(true);
+    });
+    const updatePreference = () => {
+      if (motion.matches || connection?.saveData) {
+        observer.disconnect();
+        setEnabled(false);
+        setReadyFor("");
+      } else {
+        observer.observe(stage.current);
+      }
+    };
+    updatePreference();
+    motion.addEventListener?.("change", updatePreference);
+    connection?.addEventListener?.("change", updatePreference);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener?.("change", updatePreference);
+      connection?.removeEventListener?.("change", updatePreference);
+    };
+  }, []);
+
+  useEffect(() => {
+    setStaticBack(false);
     setFallbackImageFailed(false);
   }, [resource.id]);
 
@@ -45,6 +84,7 @@ export default function BadgePreview({ resource, assetBase, firstSelectionReques
 
   const onLoadState = (status, path) => {
     if (status === "unavailable") setUnavailable(true);
+    if (status === "loading") setReadyFor("");
     if (status === "ready") {
       setReadyFor(path);
       setFailedFor("");
@@ -54,39 +94,41 @@ export default function BadgePreview({ resource, assetBase, firstSelectionReques
 
   const flip = () => {
     if (ready && api.current) api.current.flip();
-    else setBack((value) => !value);
+    else setStaticBack((value) => !value);
   };
 
   return (
     <div className="rp-badge-preview" data-resource={resource.id} data-ready={ready}>
-      <div className="rp-badge-stage" role="group" aria-label={`${resource.name} resource pass`}>
+      <div ref={stage} className="rp-badge-stage" role="group" aria-label={`${resource.name} resource pass`}>
         <div className="rp-badge-aura" aria-hidden="true" />
-        {!unavailable && (
+        {showModel && (
           <BadgeBoundary onError={() => setUnavailable(true)}>
-            <Lanyard
-              apiRef={api}
-              onLoadState={onLoadState}
-              onFaceChange={setBack}
-              frontImage={front}
-              backImage={`${face}-back.svg`}
-              strapImage={`${face}-strap.svg`}
-              strapColor="#8e44ad"
-              cardColor="#faf8fc"
-              crispFront
-              finish="glossy"
-              size={0.69}
-              strapLength={0.32}
-              strapWidth={0.7}
-              damping={0.66}
-              elasticity={0.3}
-              breeze={0}
-              intro={false}
-              className={ready ? "rp-badge-model rp-badge-model--ready" : "rp-badge-model"}
-            />
+            <Suspense fallback={null}>
+              <Lanyard
+                apiRef={api}
+                onLoadState={onLoadState}
+                onFaceChange={setModelBack}
+                frontImage={front}
+                backImage={`${face}-back.svg`}
+                strapImage={`${face}-strap.svg`}
+                strapColor="#8e44ad"
+                cardColor="#faf8fc"
+                crispFront
+                finish="glossy"
+                size={0.69}
+                strapLength={0.32}
+                strapWidth={0.7}
+                damping={0.66}
+                elasticity={0.3}
+                breeze={0}
+                intro={false}
+                className={ready ? "rp-badge-model rp-badge-model--ready" : "rp-badge-model"}
+              />
+            </Suspense>
           </BadgeBoundary>
         )}
         {!ready && (
-          <div className="rp-badge-static" data-fallback={unavailable || imageError}>
+          <div className="rp-badge-static" data-fallback={fallback}>
             <span className="rp-badge-static-strap" aria-hidden="true" />
             <span className="rp-badge-static-clip" aria-hidden="true" />
             {!fallbackImageFailed ? (
@@ -110,11 +152,7 @@ export default function BadgePreview({ resource, assetBase, firstSelectionReques
           {back ? `Back of ${resource.name} pass. ${resource.note}` : `Front of ${resource.name} pass. ${resource.description}`}
         </p>
         <p aria-live="polite" className="rp-badge-hint">
-          {unavailable || imageError
-            ? "Static preview · All links remain available"
-            : ready
-              ? "Drag to swing · Click to flip"
-              : "Preparing your pass…"}
+          {fallback ? "Static preview · All links remain available" : ready ? "Drag to swing · Click to flip" : "Preparing your pass…"}
         </p>
         <button
           className="rp-flip-button"

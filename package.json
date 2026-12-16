@@ -5,6 +5,8 @@
     "esbuild": "^0.25.12"
   },
   "scripts": {
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
     "build:resources": "node resources-ui/generate-assets.mjs && node resources-ui/build.mjs",
     "preview:resources": "bash resources-ui/preview.sh"
   },

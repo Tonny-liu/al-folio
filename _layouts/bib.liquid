@@ -1,6 +1,11 @@
 ---
 ---
-<div class="row"{% if entry.label %} data-publication-labels="{{ entry.label | escape }}"{% endif %}>
+<div
+  class="row"
+  {% if entry.label %}
+    data-publication-labels="{{ entry.label | escape }}"
+  {% endif %}
+>
   {% if site.enable_publication_thumbnails %}
     <div class="col col-sm-2 abbr">
       {%- if entry.abbr -%}
@@ -26,30 +31,24 @@
         {% endif %}
       {% endif %}
       {% if entry.preview %}
-        {% if entry.preview contains '://' %}
-          {%
-            include figure.liquid
-            loading="eager"
-            path=entry.preview
-            sizes = "200px"
-            class="preview z-depth-1 rounded"
-            zoomable=true
-            avoid_scaling=true
-            alt=entry.preview
-          %}
-        {% else %}
-          {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
-          {%
-            include figure.liquid
-            loading="eager"
-            path=entry_path
-            sizes = "200px"
-            class="preview z-depth-1 rounded"
-            zoomable=true
-            avoid_scaling=true
-            alt=entry.preview
-          %}
-        {% endif %}
+        {% assign preview_path = entry.preview %}
+        {% assign preview_prefix = entry.preview | slice: 0, 2 %}
+        {% unless entry.preview contains '://' or preview_prefix == '//' %}
+          {% assign preview_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
+        {% endunless %}
+        {% assign preview_alt = '' %}
+        {% unless entry.preview == 'defult_pre.webp' or entry.preview == 'defult_pub.webp' %}
+          {% assign preview_alt = entry.title | strip_html | prepend: 'Preview of ' %}
+        {% endunless %}
+        {%
+          include figure.liquid
+          loading="lazy"
+          path=preview_path
+          sizes="200px"
+          class="preview z-depth-1 rounded"
+          zoomable=true
+          alt=preview_alt
+        %}
       {% endif %}
     </div>
   {% endif %}
@@ -193,12 +192,7 @@
     {% else %}
       {% capture entrytype %}{% endcapture %}
     {% endif %}
-    {% if entry.month %}
-      {% capture entrymonth %}{{ " " }}{{ entry.month | capitalize }}{% endcapture %}
-    {% endif %}
-    {% if entry.year %}
-      {% capture entryyear %}{{ " " }}{{ entry.year }}{% endcapture %}
-    {% endif %}
+    {% assign entrydate = entry.month | capitalize | append: ' ' | append: entry.year | strip %}
     {% if entry.location %}
       {% capture entrytype %}{{ entrytype }}{{ ", " }}{{ entry.location }}{% endcapture %}
     {% endif -%}
@@ -210,7 +204,7 @@
       {% include hook/bib.liquid %}
     {% endif %}
     {% assign entrytype_text = entrytype | strip_html | strip %}
-    {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %}, {% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
+    {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entrydate != "" %}, {% endif %}{{ entrydate }}{% endcapture %}
     <div class="periodical">
       <span class="periodical-text">{{ periodical | strip }}</span>
       {% if entry_has_links %}
@@ -241,11 +235,7 @@
       {% if entry.inspirehep_id %}
         {% assign entry_has_inspirehep_badge = true %}
       {% endif %}
-      {% if entry_has_altmetric_badge
-        or entry_has_dimensions_badge
-        or entry_has_google_scholar_badge
-        or entry_has_inspirehep_badge
-      %}
+      {% if entry_has_altmetric_badge or entry_has_dimensions_badge or entry_has_google_scholar_badge or entry_has_inspirehep_badge %}
         <div class="badges">
           {% if site.enable_publication_badges.altmetric and entry_has_altmetric_badge %}
             <span

@@ -5,10 +5,13 @@ import path from "node:path";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 await mkdir(path.join(root, "assets/resources"), { recursive: true });
-await build({
+const { outputFiles } = await build({
   absWorkingDir: root,
-  entryPoints: ["resources-ui/App.jsx"],
-  outfile: "assets/resources/resources.js",
+  entryPoints: { resources: "resources-ui/App.jsx" },
+  outdir: "assets/resources",
+  splitting: true,
+  chunkNames: "resources-[name]",
+  write: false,
   bundle: true,
   minify: true,
   format: "esm",
@@ -18,6 +21,11 @@ await build({
   define: { "process.env.NODE_ENV": '"production"' },
   logLevel: "info",
 });
+for (const file of outputFiles) {
+  // esbuild already includes styles from dynamic imports in the entry stylesheet.
+  if (file.path.endsWith(".css") && path.basename(file.path) !== "resources.css") continue;
+  await writeFile(file.path, file.contents);
+}
 await copyFile(path.join(root, "resources-ui/vendor/LICENSE.md"), path.join(root, "assets/resources/LANYARD-LICENSE.txt"));
 await copyFile(path.join(root, "resources-ui/vendor/SOURCE.md"), path.join(root, "assets/resources/LANYARD-SOURCE.txt"));
 await copyFile(path.join(root, "resources-ui/vendor/AI-CREW-PASS-LICENSE.md"), path.join(root, "assets/resources/AI-CREW-PASS-LICENSE.txt"));

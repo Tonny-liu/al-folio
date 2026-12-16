@@ -40,7 +40,7 @@ If the Jekyll preview is already running, it will rebuild. The generated assets 
 
 ## Files
 
-- `_pages/resources.md`: navigation entry, static link fallback and page mounting.
+- `_pages/resources.md`: direct URL, static link fallback and page mounting.
 - `_layouts/resources.liquid`: page-only layout.
 - `_data/resources.json`: links and card content.
 - `resources-ui/App.jsx`: selection, search and category filters.
@@ -50,7 +50,11 @@ If the Jekyll preview is already running, it will rebuild. The generated assets 
 - `assets/resources/official-icons/`: downloaded official artwork and its source manifest.
 - `resources-ui/vendor/Lanyard.jsx`: Three.js renderer and built-in physical simulation.
 
-Only the Resources page loads React and Three.js. The Jekyll navigation, themes, and other pages use the existing site templates. The first bookmark selection after a page load releases the pass from above using the existing rope physics, once its image is ready. Later selections stay steady, and reduced-motion preferences skip the drop. Selecting a website changes the card; external-link icons and the separate Visit button open a new tab. Dragging moves the card, clicking flips it, and the Flip pass button supports keyboard users. WebGL failures fall back to a static flip preview; without JavaScript the page retains all links.
+Open `/resources/` directly. The page initially displays a static pass. React loads the Three.js renderer when the preview first enters the viewport. Visitors who prefer reduced motion, enable data saving, or lack WebGL 2 support can still flip the static pass. The same fallback handles a failed renderer download. Without JavaScript, the page retains all links.
+
+The first bookmark selection releases the 3D pass once its image is ready. Later selections stay steady. Dragging moves the card, clicking flips it, and the Flip pass button supports keyboard users. External-link icons and the separate Visit button open a new tab.
+
+Deploy `resources.js`, `resources-chunk.js` (shared React code), `resources-Lanyard.js` (the optional renderer), and their license notices together. The build reuses these filenames and includes the renderer styles in `resources.css`.
 
 ## Attribution
 

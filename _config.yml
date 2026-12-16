@@ -8,16 +8,15 @@ middle_name:
 last_name: Liu
 #contact_note: >
 #  You can even add a little note about which of these is the best way to reach you.
-description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  A simple, whitespace theme for academics. Based on [*folio](https://github.com/bogoli/-folio) design.
+description: >-
+  Teng Liu (刘腾) is a postdoctoral researcher at the Technical University of Munich studying climate tipping points, complex systems and critical phenomena.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
-keywords: jekyll, jekyll-theme, academic-website, portfolio-website # add your own keywords or leave empty
+keywords: Teng Liu, 刘腾, Earth system science, climate tipping points, complex systems, statistical physics, critical phenomena
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: 🛰️ # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
-# url: https://tonny-liu.github.io # the base hostname & protocol for your site
-# baseurl: "/al-folio" # the subpath of your site, e.g. /blog/. Leave blank for root
+# The GitHub Pages mirror overrides these settings in _config.github-pages.yml.
 url: https://liuteng.org
 baseurl: ""
 last_updated: false # set to true if you want to display last updated in the footer
@@ -66,9 +65,11 @@ max_width: 930px
 # -----------------------------------------------------------------------------
 # Display links to the page with a preview object on social media.
 # see https://schema.org/docs/faq.html for more information
-serve_og_meta: false # Include Open Graph meta tags in the HTML head
-serve_schema_org: false # Include Schema.org in the HTML head
-og_image: # The site-wide (default for all links) Open Graph preview image
+serve_og_meta: true
+serve_schema_org: true
+og_image: /assets/img/photo.jpg
+og_image_alt: Teng Liu with a black and white cat
+og_locale: en_US
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification
@@ -173,13 +174,9 @@ newsletter:
 # -----------------------------------------------------------------------------
 
 collections:
-  books:
-    output: true
   news:
     defaults:
       layout: post
-    output: true
-  projects:
     output: true
 
 # -----------------------------------------------------------------------------
@@ -202,6 +199,19 @@ kramdown:
 # Includes & excludes
 include: ["_pages", "_scripts"]
 exclude:
+  # Keep the theme examples in the repository, outside the published site.
+  - _books/
+  - _projects/
+  - _pages/books.md
+  - _pages/dropdown.md
+  - _pages/profiles.md
+  - _pages/repositories.md
+  - _pages/teaching.md
+  - example/
+  - GOOGLE_SCHOLAR_CITATIONS.md
+  - LOCAL_DEBUG.md
+  - requirements.txt
+  - node_modules/
   - resources-ui/
   - RESOURCES-README.md
   - bin/
@@ -285,8 +295,6 @@ jekyll-archives:
       year: "/blog/:year/"
       tags: "/blog/:type/:name/"
       categories: "/blog/:type/:name/"
-  books:
-    enabled: [year, tags, categories] # enables year, tag and category archives (remove if you need to disable one of them).
 
 display_tags: ["living system", "external", "GML", "tipping points"] # these tags will be displayed on the front page of your blog
 # display_categories: ["external"] # these categories will be displayed on the front page of your blog

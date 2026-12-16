@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Artificial Intelligence
+seo_description: Teng Liu uses generative models and machine learning to study climate data, detect tipping points and predict changes in complex physical systems.
 description: Research on AI methods applied to Earth system and physics problems
 permalink: /projects/artificial-intelligence/
 nav: false

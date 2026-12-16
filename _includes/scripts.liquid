@@ -13,7 +13,7 @@
   crossorigin="anonymous"
 ></script>
 
-{% if site.enable_masonry %}
+{% if site.enable_masonry and content contains 'grid-item' %}
   <!-- Masonry & imagesLoaded -->
   <script
     defer
@@ -152,7 +152,7 @@
   <script src="{{ '/assets/js/tooltips-setup.js' | relative_url | bust_file_cache }}"></script>
 {% endif %}
 
-{% if site.enable_medium_zoom %}
+{% if site.enable_medium_zoom and content contains 'data-zoomable' %}
   <!-- Medium Zoom JS -->
   <script
     defer
@@ -182,20 +182,30 @@
 <!-- Load Common JS -->
 <script src="{{ '/assets/js/no_defer.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/common.js' | relative_url | bust_file_cache }}"></script>
-<script defer src="{{ '/assets/js/copy_code.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
+{% if content contains '<pre' %}
+  <script defer src="{{ '/assets/js/copy_code.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
+{% endif %}
 
-<!-- Jupyter Open External Links New Tab -->
-<script defer src="{{ '/assets/js/jupyter_new_tab.js' | relative_url | bust_file_cache }}"></script>
+{% if content contains 'jupyter-notebook-iframe-container' %}
+  <!-- Jupyter Open External Links New Tab -->
+  <script defer src="{{ '/assets/js/jupyter_new_tab.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}
 
 <!-- Badges -->
-{% if site.enable_publication_badges.altmetric %}
+{% if site.enable_publication_badges.altmetric and content contains 'altmetric-embed' %}
   <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script>
 {% endif %}
-{% if site.enable_publication_badges.dimensions %}
+{% if site.enable_publication_badges.dimensions and content contains '__dimensions_badge_embed__' %}
   <script async src="https://badge.dimensions.ai/badge.js"></script>
 {% endif %}
 
-{% if site.enable_math %}
+{% comment %}Ignore dollar signs in scripts and HTML attributes. Dynamic content can opt in with math: true.{% endcomment %}
+{% assign page_text = content | strip_html %}
+{% assign needs_math = page.math %}
+{% if page.pseudocode or page_text contains '$' or page_text contains '\(' or page_text contains '\[' or page_text contains '\begin{' %}
+  {% assign needs_math = true %}
+{% endif %}
+{% if site.enable_math and needs_math %}
   <!-- MathJax -->
   <script
     defer

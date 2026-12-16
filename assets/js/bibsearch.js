@@ -286,14 +286,8 @@ document.addEventListener("DOMContentLoaded", function () {
     refreshPublicationFilterVisibility();
   };
 
-  const updateInputField = () => {
-    const hashValue = decodeURIComponent(window.location.hash.substring(1)); // Remove the '#' character
-    document.getElementById("bibsearch").value = hashValue;
-    updateClearButton(hashValue);
-    filterItems(hashValue);
-  };
-
   // Show/hide clear button based on input content
+  const input = document.getElementById("bibsearch");
   const clearBtn = document.getElementById("bibsearch-clear");
   const updateClearButton = (value) => {
     if (clearBtn) {
@@ -301,28 +295,42 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   };
 
-  // Clear button click: reset input and filter
+  let timeoutId;
+  const updateSearch = (value, debounce = false) => {
+    clearTimeout(timeoutId);
+    updateClearButton(value);
+    const searchTerm = value.toLowerCase();
+    if (debounce && searchTerm) {
+      timeoutId = setTimeout(() => filterItems(searchTerm), 300);
+    } else {
+      filterItems(searchTerm);
+    }
+  };
+
+  input.addEventListener("input", () => updateSearch(input.value, true));
+
   if (clearBtn) {
     clearBtn.addEventListener("click", function () {
-      const input = document.getElementById("bibsearch");
       input.value = "";
-      updateClearButton("");
-      filterItems("");
+      updateSearch("");
       input.focus();
     });
   }
 
-  // Sensitive search. Only start searching if there's been no input for 300 ms
-  let timeoutId;
-  document.getElementById("bibsearch").addEventListener("input", function () {
-    clearTimeout(timeoutId); // Clear the previous timeout
-    const searchTerm = this.value.toLowerCase();
-    updateClearButton(this.value);
-    timeoutId = setTimeout(() => filterItems(searchTerm), 300);
-  });
+  const searchFromHash = () => {
+    let fragment = window.location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // Keep literal percent signs from manually entered search terms.
+    }
+    // Year and paper links are native anchors. Other fragments remain shareable searches.
+    if (/^year-\d{4}$/.test(fragment) || document.getElementById(fragment)) return;
+    input.value = fragment;
+    updateSearch(fragment);
+  };
 
-  window.addEventListener("hashchange", updateInputField); // Update the filter when the hash changes
-
+  window.addEventListener("hashchange", searchFromHash);
   initializeLabelFilter();
-  updateInputField(); // Update filter when page loads
+  searchFromHash();
 });

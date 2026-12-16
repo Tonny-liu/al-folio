@@ -2,6 +2,8 @@
 layout: default
 permalink: /blog/
 title: blog
+seo_title: Physics & Earth Systems
+seo_description: A reading list curated by Teng Liu on physics, climate tipping points, machine learning and the Earth system.
 nav: false
 nav_order: 1
 pagination:

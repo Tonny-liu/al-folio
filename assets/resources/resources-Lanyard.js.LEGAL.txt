@@ -1,0 +1,14 @@
+/*! React Bits Lanyard, Copyright (c) 2026 David Haz.
+ * MIT + Commons Clause. License and provenance: resources-ui/vendor/LICENSE.md
+ * and SOURCE.md. Adapted via AI Crew Pass (a988ebd).
+ */
+
+Bundled license information:
+
+three/build/three.core.js:
+three/build/three.module.js:
+  /**
+   * @license
+   * Copyright 2010-2026 Three.js Authors
+   * SPDX-License-Identifier: MIT
+   */

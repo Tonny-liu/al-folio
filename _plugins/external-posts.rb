@@ -62,9 +62,12 @@ module ExternalPosts
       doc.data['description'] = content[:summary]
       doc.data['date'] = content[:published]
       doc.data['redirect'] = url
+      # Keep the original text for read-time estimates, not as a second public copy.
+      doc.data['layout'] = 'default'
+      doc.data['sitemap'] = false
       doc.data['tags'] = Array(content[:tags]).compact if content[:tags]
       doc.data['categories'] = Array(content[:categories]).compact if content[:categories]
-      doc.content = content[:content]
+      doc.content = '<p>Read the original article at <a href="{{ page.redirect | escape }}">{{ page.external_source | escape }}</a>.</p>'
       site.collections['posts'].docs << doc
     end
 

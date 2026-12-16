@@ -8,7 +8,10 @@ on:
     paths:
       - "assets/**"
       - "resources-ui/**"
-      - "_data/resources.json"
+      - "_data/**"
+      - "_plugins/**"
+      - "requirements.txt"
+      - "robots.txt"
       - "package.json"
       - "package-lock.json"
       - "_sass/**"
@@ -41,7 +44,10 @@ on:
     paths:
       - "assets/**"
       - "resources-ui/**"
-      - "_data/resources.json"
+      - "_data/**"
+      - "_plugins/**"
+      - "requirements.txt"
+      - "robots.txt"
       - "package.json"
       - "package-lock.json"
       - "_sass/**"
@@ -78,9 +84,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: "npm"
@@ -89,32 +95,37 @@ jobs:
       - name: Setup Ruby 💎
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.5"
+          ruby-version: "3.3"
           bundler-cache: true
       - name: Setup Python 🐍
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: "pip" # caching pip dependencies
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          commitChange: false
-          valueFile: "_config.yml"
-          propertyPath: "giscus.repo"
-          value: ${{ github.repository }}
       - name: Install and Build 🔧
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
-          pip3 install --upgrade nbconvert
+          python -m pip install -r requirements.txt
           export JEKYLL_ENV=production
-          bundle exec jekyll build
+          bundle exec jekyll build --config _config.yml,_config.github-pages.yml
       - name: Purge unused CSS 🧹
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+      # Match the public path so absolute links can be checked against the exact
+      # files being deployed, including on pull requests.
+      - name: Stage GitHub Pages mirror
+        run: |
+          mkdir _preview
+          mv _site _preview/al-folio
+      - name: Check for broken links on site
+        uses: lycheeverse/lychee-action@v2
+        with:
+          lycheeVersion: v0.24.2
+          fail: true
+          args: --offline --root-dir "${{ github.workspace }}/_preview" --index-files index.html --no-progress '_preview/al-folio/**/*.html'
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: _site
+          folder: _preview/al-folio

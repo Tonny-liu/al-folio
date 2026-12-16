@@ -1,0 +1,38 @@
+{% assign profiles = '' | split: ',' %}
+{% for social in site.data.socials %}
+  {% assign prefix = '' %}
+  {% case social[0] %}
+    {% when 'orcid_id' %}
+      {% assign prefix = 'https://orcid.org/' %}
+    {% when 'scholar_userid' %}
+      {% assign prefix = 'https://scholar.google.com/citations?user=' %}
+    {% when 'research_gate_profile' %}
+      {% assign prefix = 'https://www.researchgate.net/profile/' %}
+    {% when 'semanticscholar_id' %}
+      {% assign prefix = 'https://www.semanticscholar.org/author/' %}
+  {% endcase %}
+  {% if prefix != '' and social[1] != blank %}
+    {% assign profile = social[1] %}
+    {% unless profile contains '://' %}
+      {% assign profile = profile | prepend: prefix %}
+    {% endunless %}
+    {% if social[0] == 'research_gate_profile' %}
+      {% assign profile = profile | split: '?' | first %}
+    {% endif %}
+    {% assign profiles = profiles | push: profile %}
+  {% endif %}
+{% endfor %}
+{% assign position = site.data.resume.work | first %}
+{ "@type": "Person", "@id": {{ person_id | jsonify }}, "name": {{ author_name | jsonify }}, "url": {{ home_url | jsonify }},
+{% if page.alternate_name %}
+  "alternateName": {{ page.alternate_name | jsonify }},
+{% endif %}
+{% if page.profile.image %}
+  "image": {{ page.profile.image | prepend: '/assets/img/' | absolute_url | jsonify }},
+{% endif %}
+{% if position.position and position.name %}
+  "jobTitle": {{ position.position | jsonify }}, "worksFor": { "@type": "Organization", "name": {{ position.name | strip_html | jsonify }}
+  },
+{% endif %}
+"sameAs": {{ profiles | jsonify }}
+}

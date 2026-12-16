@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Tipping Points
+seo_description: Teng Liu studies early warnings of climate tipping points and connections between the Amazon rainforest, the Tibetan Plateau and Antarctic ice.
 description: Research on climate tipping points and abrupt shifts in the Earth system
 permalink: /projects/tipping-points/
 nav: false
@@ -26,6 +27,7 @@ nav: false
 </div>
 
 ## Key topics
+
 <div class="resource-list">
   <div class="resource-item">
     <div class="resource-item-header">

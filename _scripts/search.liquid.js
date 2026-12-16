@@ -210,7 +210,11 @@ ninja.data = [
         {%- when "research_gate_profile" -%}
           {%- assign social_id = "social-researchgate" -%}
           {%- assign social_title = "ResearchGate" -%}
-          {%- capture social_url %}"https://www.researchgate.net/profile/{{ social[1] }}/"{% endcapture -%}
+          {%- if social[1] contains '://' -%}
+            {%- assign social_url = social[1] | jsonify -%}
+          {%- else -%}
+            {%- assign social_url = social[1] | prepend: 'https://www.researchgate.net/profile/' | jsonify -%}
+          {%- endif -%}
         {%- when "rss_icon" -%}
           {%- assign social_id = "social-rss" -%}
           {%- assign social_title = "RSS Feed" -%}
@@ -226,7 +230,11 @@ ninja.data = [
         {%- when "semanticscholar_id" -%}
           {%- assign social_id = "social-semanticscholar" -%}
           {%- assign social_title = "Semantic Scholar" -%}
-          {%- capture social_url %}"https://www.semanticscholar.org/author/{{ social[1] }}"{% endcapture -%}
+          {%- if social[1] contains '://' -%}
+            {%- assign social_url = social[1] | jsonify -%}
+          {%- else -%}
+            {%- assign social_url = social[1] | prepend: 'https://www.semanticscholar.org/author/' | jsonify -%}
+          {%- endif -%}
         {%- when "spotify_id" -%}
           {%- assign social_id = "social-spotify" -%}
           {%- assign social_title = "Spotify" -%}

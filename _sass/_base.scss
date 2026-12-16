@@ -1392,7 +1392,10 @@ ninja-keys::part(ninja-input-wrapper) {
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
   padding: 0;
 
   &.visible {

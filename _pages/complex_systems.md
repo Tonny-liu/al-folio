@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Complex Systems
+seo_description: Teng Liu studies how forests, water systems and coastal ecosystems respond to change, using entropy and early warning signals to measure resilience.
 description: Research on universal behaviors and dynamics in complex systems
 permalink: /projects/complex-systems/
 nav: false
@@ -20,6 +21,7 @@ Complex systems are composed of many interacting components whose collective beh
 This includes studying phase transitions, self-organization, and emergent phenomena across different domains — from physical systems to the Earth's climate and ecological networks.
 
 ## Key topics
+
 <div class="resource-list">
   <div class="resource-item">
     <div class="resource-item-header">

@@ -1,0 +1,7 @@
+# Use only for the project mirror. The main domain is served at the root.
+url: https://tonny-liu.github.io
+baseurl: /al-folio
+# Keep the primary domain as the canonical source when sharing a mirror URL.
+canonical_origin: https://liuteng.org
+giscus:
+  repo: Tonny-liu/al-folio

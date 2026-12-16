@@ -3,6 +3,8 @@ layout: about
 title: about
 permalink: /
 display_name: Teng Liu (刘腾)
+alternate_name: 刘腾
+seo_title: Teng Liu (刘腾) | Earth System Science and Statistical Physics
 subtitle: <i>Postdoc at Technical University of Munich</i>
 
 profile:
