@@ -113,7 +113,12 @@ ninja.data = [{
           section: "News",},{id: "news-excited-to-share-our-new-paper-published-in-nature-communications-we-introduced-an-entropy-based-approach-to-quantify-soil-moisture-disorder-on-the-tibetan-plateau-great-collaboration-with-yiran",
           title: 'Excited to share our new paper published in Nature Communications 🌟 We introduced...',
           description: "",
-          section: "News",},{
+          section: "News",},{id: "news-when-resilience-indicators-disagree",
+          title: 'When resilience indicators disagree',
+          description: "Teng Liu explains how missing observations and outliers affect early warning signals in satellite records of vegetation.",
+          section: "News",handler: () => {
+              window.location.href = "/al-folio/talks/2026-resilience-indicators/";
+            },},{
         id: 'social-email',
         title: 'email',
         section: 'Socials',
